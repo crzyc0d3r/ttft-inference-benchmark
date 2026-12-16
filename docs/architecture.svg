@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="996" height="941" viewBox="0 0 996 941" role="img" aria-labelledby="title description">
+  <title id="title">Measuring time to first token · Architecture and data flow</title>
+  <desc id="description">loadtest.py async workers, client-side TTFT / ITL / e2e → server.py FastAPI endpoint (HTTP POST /v1/completions). server.py FastAPI endpoint → admission queue (waiters beyond slot capacity). admission queue (waiters beyond slot capacity) → batch slots (semaphore, ENGINE_SLOTS). batch slots (semaphore, ENGINE_SLOTS) → MockEngine prefill delay + per-token decode delay. MockEngine prefill delay + per-token decode delay → server.py FastAPI endpoint (SSE token stream). server.py FastAPI endpoint → metrics.py histograms, counters, gauges (observe). metrics.py histograms, counters, gauges → Prometheus (prometheus.yml, 5s scrape) (GET /metrics). Prometheus (prometheus.yml, 5s scrape) → Grafana (dashboards/grafana.json). loadtest.py async workers, client-side TTFT / ITL / e2e → results/raw_&lt;ts&gt;.json. results/raw_&lt;ts&gt;.json → report.py p50 / p95 / p99 report.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-clock" class="glyph"><circle cx="24" cy="24" r="20"/><path d="M24 11v14l9 6"/></g>
+    <g id="i-file" class="glyph"><path d="M4 10h16l5 6h19v25H4ZM4 22h40M12 31h13"/></g>
+    <g id="i-play" class="glyph"><circle cx="24" cy="24" r="20"/><path d="M19 14v20l15-10z"/></g>
+    <g id="i-send" class="glyph"><path d="M3 20 44 5 30 44l-9-16ZM21 28 44 5M21 28l-4 12 9-5"/></g>
+  </defs>
+  <rect x="1" y="1" width="994" height="939" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="8" y="189" width="612" height="692" rx="17"/>
+    <g class="gray"><path d="M507.01,99.31 C473.81,145.63 424.18,214.88 390.98,261.2" class="edge-bg"/><path d="M507.01,99.31 C473.81,145.63 424.18,214.88 390.98,261.2" class="edge"/><polygon class="arrow" points="393.92,263.28 384.99,269.55 388.06,259.08"/></g>
+    <g class="gray"><path d="M311.67,349.2 C285.6,371.07 252.09,399.19 222.67,423.87" class="edge-bg"/><path d="M311.67,349.2 C285.6,371.07 252.09,399.19 222.67,423.87" class="edge"/><polygon class="arrow" points="225.26,426.41 215.06,430.27 220.63,420.88"/></g>
+    <g class="gray"><path d="M156.71,532.48 C157.88,553.8 159.28,579.03 160.53,601.7" class="edge-bg"/><path d="M156.71,532.48 C157.88,553.8 159.28,579.03 160.53,601.7" class="edge"/><polygon class="arrow" points="164.12,601.38 161.09,611.86 156.92,601.78"/></g>
+    <g class="gray"><path d="M189.73,715.25 C195.55,726.28 201.8,738.12 207.84,749.57" class="edge-bg"/><path d="M189.73,715.25 C195.55,726.28 201.8,738.12 207.84,749.57" class="edge"/><polygon class="arrow" points="210.84,747.53 212.46,758.32 204.46,750.89"/></g>
+    <g class="gray"><path d="M266.57,761.57 C273.53,746.95 280.38,730.64 285,715 320.82,593.71 297.86,556.94 323,433 327.72,409.72 334.41,384.3 340.54,362.8" class="edge-bg"/><path d="M266.57,761.57 C273.53,746.95 280.38,730.64 285,715 320.82,593.71 297.86,556.94 323,433 327.72,409.72 334.41,384.3 340.54,362.8" class="edge"/><polygon class="arrow" points="337.03,361.97 343.36,353.08 343.95,363.98"/></g>
+    <g class="gray"><path d="M380.58,349.2 C394.46,370.2 412.15,396.98 427.98,420.94" class="edge-bg"/><path d="M380.58,349.2 C394.46,370.2 412.15,396.98 427.98,420.94" class="edge"/><polygon class="arrow" points="430.98,418.93 433.65,429.51 424.96,422.91"/></g>
+    <g class="gray"><path d="M552.43,532.48 C592.92,555.97 641.62,584.22 683.56,608.55" class="edge-bg"/><path d="M552.43,532.48 C592.92,555.97 641.62,584.22 683.56,608.55" class="edge"/><polygon class="arrow" points="685.27,605.38 692.37,613.66 681.65,611.61"/></g>
+    <g class="gray"><path d="M784.06,715.25 C785.25,729.45 786.54,745 787.74,759.34" class="edge-bg"/><path d="M784.06,715.25 C785.25,729.45 786.54,745 787.74,759.34" class="edge"/><polygon class="arrow" points="791.3,758.7 788.56,769.26 784.12,759.3"/></g>
+    <g class="gray"><path d="M621.95,99.4 C631.17,106.47 640.09,114.06 648,122 690.56,164.68 727.35,223.71 750.01,264.18" class="edge-bg"/><path d="M621.95,99.4 C631.17,106.47 640.09,114.06 648,122 690.56,164.68 727.35,223.71 750.01,264.18" class="edge"/><polygon class="arrow" points="753.15,262.41 754.96,273.17 746.84,265.89"/></g>
+    <g class="gray"><path d="M774.4,345.49 C774.68,369.61 775.07,402.62 775.39,430.07" class="edge-bg"/><path d="M774.4,345.49 C774.68,369.61 775.07,402.62 775.39,430.07" class="edge"/><polygon class="arrow" points="779,429.97 775.51,440.32 771.79,430.06"/></g>
+    <rect fill="var(--cluster)" x="123.5" y="193" width="381" height="56" rx="8"/><text x="314" y="215.6" class="head">mock inference service (one process = one</text><text x="314" y="237.6" class="head">replica)</text>
+    <g class="ink"><rect class="node" x="393" y="0" width="298" height="99" rx="14"/><circle class="well" cx="424" cy="49.5" r="20"/><use xlink:href="#i-send" transform="translate(410.8,36.3) scale(.55)"/><text x="563" y="32.5" class="main">loadtest.py</text><text x="563" y="55.5" class="sub">async workers, client-side</text><text x="563" y="78.5" class="sub">TTFT / ITL / e2e</text></g>
+    <g class="blue"><rect class="node" x="243.5" y="273" width="225" height="76" rx="14"/><circle class="well" cx="274.5" cy="311" r="20"/><use xlink:href="#i-send" transform="translate(261.3,297.8) scale(.55)"/><text x="377" y="305.5" class="main">server.py</text><text x="377" y="328.5" class="sub">FastAPI endpoint</text></g>
+    <g class="violet"><rect class="node" x="28" y="433" width="252" height="99" rx="14"/><circle class="well" cx="59" cy="482.5" r="20"/><use xlink:href="#i-clock" transform="translate(45.8,469.3) scale(.55)"/><text x="175" y="465.5" class="main">admission queue</text><text x="175" y="488.5" class="sub">(waiters beyond slot</text><text x="175" y="511.5" class="sub">capacity)</text></g>
+    <g class="blue"><rect class="node" x="56.5" y="616" width="215" height="99" rx="14"/><circle class="well" cx="87.5" cy="665.5" r="20"/><use xlink:href="#i-play" transform="translate(74.3,652.3) scale(.55)"/><text x="185" y="648.5" class="main">batch slots</text><text x="185" y="671.5" class="sub">(semaphore,</text><text x="185" y="694.5" class="sub">ENGINE_SLOTS)</text></g>
+    <g class="blue"><rect class="node" x="96" y="762" width="288" height="99" rx="14"/><circle class="well" cx="127" cy="811.5" r="20"/><use xlink:href="#i-clock" transform="translate(113.8,798.3) scale(.55)"/><text x="261" y="794.5" class="main">MockEngine</text><text x="261" y="817.5" class="sub">prefill delay + per-token</text><text x="261" y="840.5" class="sub">decode delay</text></g>
+    <g class="green"><rect class="node" x="336.5" y="433" width="263" height="99" rx="14"/><circle class="well" cx="367.5" cy="482.5" r="20"/><use xlink:href="#i-bars" transform="translate(354.3,469.3) scale(.55)"/><text x="489" y="465.5" class="main">metrics.py</text><text x="489" y="488.5" class="sub">histograms, counters,</text><text x="489" y="511.5" class="sub">gauges</text></g>
+    <g class="green"><rect class="node" x="653.5" y="616" width="253" height="99" rx="14"/><circle class="well" cx="684.5" cy="665.5" r="20"/><use xlink:href="#i-bars" transform="translate(671.3,652.3) scale(.55)"/><text x="801" y="648.5" class="main">Prometheus</text><text x="801" y="671.5" class="sub">(prometheus.yml, 5s</text><text x="801" y="694.5" class="sub">scrape)</text></g>
+    <g class="green"><rect class="node" x="640" y="773.5" width="304" height="76" rx="14"/><circle class="well" cx="671" cy="811.5" r="20"/><use xlink:href="#i-bars" transform="translate(657.8,798.3) scale(.55)"/><text x="813" y="806" class="main">Grafana</text><text x="813" y="829" class="sub">(dashboards/grafana.json)</text></g>
+    <g class="blue"><rect class="node" x="642.5" y="277" width="263" height="68" rx="14"/><circle class="well" cx="673.5" cy="311" r="20"/><use xlink:href="#i-file" transform="translate(660.3,297.8) scale(.55)"/><text x="795" y="317" class="main">results/raw_&lt;ts&gt;.json</text></g>
+    <g class="green"><rect class="node" x="640.5" y="444.5" width="271" height="76" rx="14"/><circle class="well" cx="671.5" cy="482.5" r="20"/><use xlink:href="#i-bars" transform="translate(658.3,469.3) scale(.55)"/><text x="797" y="477" class="main">report.py</text><text x="797" y="500" class="sub">p50 / p95 / p99 report</text></g>
+    <g class="gray"><rect class="pill" x="491.04" y="126" width="147" height="51" rx="10"/><text x="564.54" y="146.6" class="badge">HTTP POST</text><text x="564.54" y="167.6" class="badge">/v1/completions</text></g>
+    <g class="gray"><rect class="pill" x="312.83" y="559" width="156" height="30" rx="10"/><text x="390.83" y="579.6" class="badge">SSE token stream</text></g>
+    <g class="gray"><rect class="pill" x="422.71" y="376" width="83" height="30" rx="10"/><text x="464.21" y="396.6" class="badge">observe</text></g>
+    <g class="gray"><rect class="pill" x="655.95" y="559" width="121" height="30" rx="10"/><text x="716.45" y="579.6" class="badge">GET /metrics</text></g>
+  </g>
+</svg>

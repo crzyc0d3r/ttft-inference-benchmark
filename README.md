@@ -1,11 +1,6 @@
-# ttft-inference-benchmark
+# Measuring time to first token
 
-An OpenAI-compatible **mock LLM inference service** with first-class Prometheus
-instrumentation, a **high-concurrency load-test harness** (1000+ concurrent
-requests), and a **percentile benchmark reporter**. Everything runs offline on
-a laptop -- no GPU, no API keys -- yet exercises the same serving mechanics
-(prefill, decode, batch slots, admission queues) that dominate real LLM
-latency.
+Measure time to first token, inter-token delays and end-to-end latency against an OpenAI-compatible mock service. A load generator, Prometheus metrics and percentile reports expose the effects of simulated prefill, decoding, batch slots and queues. The benchmark runs offline without a GPU or API keys.
 
 ## Why this exists: measurement before optimization
 
@@ -42,23 +37,7 @@ developed and verified anywhere.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    LT["loadtest.py<br/>async workers, client-side TTFT / ITL / e2e"] -->|"HTTP POST /v1/completions"| API["server.py<br/>FastAPI endpoint"]
-
-    subgraph service["mock inference service (one process = one replica)"]
-        API --> Q["admission queue<br/>(waiters beyond slot capacity)"]
-        Q --> SLOTS["batch slots<br/>(semaphore, ENGINE_SLOTS)"]
-        SLOTS --> ENG["MockEngine<br/>prefill delay + per-token decode delay"]
-        ENG -->|"SSE token stream"| API
-        API -->|"observe"| MET["metrics.py<br/>histograms, counters, gauges"]
-    end
-
-    MET -->|"GET /metrics"| PROM["Prometheus<br/>(prometheus.yml, 5s scrape)"]
-    PROM --> GRAF["Grafana<br/>(dashboards/grafana.json)"]
-    LT --> RAW["results/raw_&lt;ts&gt;.json"]
-    RAW --> REP["report.py<br/>p50 / p95 / p99 report"]
-```
+![Measuring time to first token · Architecture and data flow](docs/architecture.svg)
 
 ## Quickstart
 
